@@ -35,13 +35,14 @@ test('every frontend lesson has its own explained five-part scene', () => {
   vm.runInContext(fs.readFileSync('src/course/frontend-scenes.js', 'utf8'), context);
   const result = vm.runInContext(`frontendKnowledge.topics.map(t => {
     const scene = frontendScenes[t.topic_id];
-    return {id: t.topic_id, nodes: scene && scene.nodes, failure: scene && scene.failure};
+    return {id: t.topic_id, reference: t.reference, nodes: scene && scene.nodes, failure: scene && scene.failure};
   })`, context);
 
   for (const scene of result) {
+    assert.ok(scene.reference && scene.reference.label && scene.reference.url.startsWith('https://'), scene.id);
     assert.ok(scene.nodes, scene.id);
     assert.equal(scene.nodes.length, 5, scene.id);
-    assert.ok(scene.nodes.every(node => node.label && node.shape && node.description), scene.id);
+    assert.ok(scene.nodes.every(node => node.label && node.shape && node.description && node.insight && node.insight !== node.description && node.code), scene.id);
     assert.ok(scene.failure, scene.id);
   }
   assert.equal(new Set(result.map(s => s.nodes.map(n => n.label).join('|'))).size, result.length);

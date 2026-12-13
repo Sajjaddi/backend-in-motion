@@ -159,6 +159,7 @@ function flowLink({ id, from, to, path, state = 'muted', className, load = 0, st
 function diagramMarkup(lesson,step,scenario,load){
 if(lesson.title==='Back-of-the-Envelope Math')return mathScene(lesson,step,scenario,load);
 if(lesson.title==='CI/CD & Deployments')return deployScene(lesson,step,scenario,load);
+if(lesson.frontendTopic&&typeof frontendCustomScene==='function')return frontendCustomScene(lesson,step,scenario,load);
 const layout=sceneProfileLayout(lesson)||diagramLayouts[lesson.categoryIndex],palette=['#dcefe2','#d9e7fa','#f8d9ed','#d7efd9','#e6dcf8','#ffe2bf','#f5d6de','#dce9f7','#d3eee8','#f3e8ba','#dce5f4'];
 const nodes=layout.nodes,edges=layout.edges,progress=step/Math.max(1,lesson.steps.length-1);
 const visibleCount=lesson.platformTopic&&scenario?nodes.length:Math.min(nodes.length,step+1);
