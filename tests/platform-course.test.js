@@ -13,7 +13,7 @@ test('platform curriculum covers every source topic in its original phase', () =
   };
   const context = vm.createContext({
     URLSearchParams, location: {search: '?course=platform', pathname: '/'},
-    document: {querySelector: selector => elements[selector], createElement: () => ({after(){}})}
+    document: {querySelector: selector => elements[selector], createElement: () => ({after(){}, setAttribute(){}})}
   });
   vm.runInContext('const curriculum = []; const sceneProfiles = {}; const sceneFailureTargets = {}; const componentDescriptions = {};', context);
   vm.runInContext(fs.readFileSync('src/course/platform-data.js', 'utf8'), context);
@@ -45,5 +45,27 @@ test('platform curriculum covers every source topic in its original phase', () =
       return [${JSON.stringify(first)}, ${JSON.stringify(second)}].map(label => profile.find(item => item.startsWith(label + ':')).split(':')[1]);
     })()`, context);
     assert.notEqual(shapes[0], shapes[1], `${first} and ${second} need distinct silhouettes`);
+  }
+});
+
+test('GPU Infrastructure credits MohammadAminDHM as its GitHub contributor', () => {
+  const source = fs.readFileSync('src/course/platform-course.js', 'utf8');
+  assert.match(source, /gpu:\s*\['MohammadAminDHM'\]/);
+  assert.match(source, /backend:\s*\['amirpvry'\]/);
+});
+
+test('DevOps credits only AliSoltanAhmadi with GitHub, LinkedIn, and website', () => {
+  const source = fs.readFileSync('src/course/platform-course.js', 'utf8');
+  assert.match(source, /devops:\s*\['AliSoltanAhmadi'\]/);
+  assert.match(source, /https:\/\/www\.linkedin\.com\/in\/ali-soltanahmadi/);
+  assert.match(source, /https:\/\/alisoltanahmadi\.com\//);
+});
+
+test('catalog and lesson headers link home and both footers link to the owner', () => {
+  for (const file of ['index.html', 'course.html']) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, /<a class="brand" href="index\.html"/);
+    const footer = html.match(/<footer class="site-owner">([\s\S]*?)<\/footer>/);
+    assert.equal(footer?.[1].trim(), '<a href="https://amirpvry.github.io/">owner a.alipour</a>');
   }
 });

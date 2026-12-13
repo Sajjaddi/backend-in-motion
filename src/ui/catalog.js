@@ -6,6 +6,14 @@ const frontendChapters = frontendKnowledge.chapters.map(chapter => ({
   name: chapter,
   lessons: frontendKnowledge.topics.filter(topic => topic.chapter === chapter)
 }));
+const gpuChapters = gpuKnowledge.chapters.map(chapter => ({
+  name: chapter,
+  lessons: gpuKnowledge.topics.filter(topic => topic.chapter === chapter)
+}));
+const devopsChapters = devopsKnowledge.chapters.map(chapter => ({
+  name: chapter,
+  lessons: devopsKnowledge.topics.filter(topic => topic.chapter === chapter)
+}));
 const courses = {
   backend: {
     name: 'Backend Engineering',
@@ -14,6 +22,14 @@ const courses = {
     chapters: curriculum,
     storage: 'backend-completed-v3',
     accent: 'backend'
+  },
+  devops: {
+    name: 'DevOps Engineering',
+    eyebrow: 'LINUX · DELIVERY · OPERATIONS',
+    summary: 'Build classic DevOps foundations: Linux hosts, Git, containers, CI/CD, Kubernetes day-one, IaC, observability, and secure cloud operations—then continue into Platform for MLOps.',
+    chapters: devopsChapters,
+    storage: 'devops-completed-v1',
+    accent: 'devops'
   },
   platform: {
     name: 'Platform Engineering',
@@ -30,6 +46,14 @@ const courses = {
     chapters: frontendChapters,
     storage: 'frontend-completed-v1',
     accent: 'frontend'
+  },
+  gpu: {
+    name: 'GPU Infrastructure',
+    eyebrow: 'ACCELERATORS · SCHEDULING · RECOVERY',
+    summary: 'Build a mental model of NVIDIA GPU architecture, compute execution, memory, compatibility, and performance limits.',
+    chapters: gpuChapters,
+    storage: 'gpu-completed-v1',
+    accent: 'gpu'
   }
 };
 

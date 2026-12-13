@@ -1,5 +1,6 @@
 // The two courses share the same renderer, but retain separate progress and URLs.
-const isPlatformCourse = new URLSearchParams(location.search).get('course') === 'platform';
+const lessonCourse = new URLSearchParams(location.search).get('course');
+const isPlatformCourse = lessonCourse === 'platform';
 if (isPlatformCourse) {
   const colors = ['#c9a56b', '#4fa46c', '#8c69c0', '#df8c4e', '#528dc0', '#35a59a'];
   const phases = Object.keys(platformKnowledge.phase_prerequisites);
@@ -57,9 +58,43 @@ courseSwitch.className = 'course-switch';
 courseSwitch.href = isPlatformCourse ? 'index.html?course=platform' : 'index.html?course=backend';
 courseSwitch.textContent = '← Course overview';
 document.querySelector('.side-heading').after(courseSwitch);
-if (isPlatformCourse) {
-  const resources = document.createElement('div');
-  resources.className = 'platform-resources';
-  resources.innerHTML = '<strong>ORIGINAL RESOURCES</strong><a href="src/course/platform-roadmap.md">Full roadmap</a><a href="src/course/platform-tasks/beginner_first_task.md">Beginner lesson</a><a href="src/course/platform-tasks/beginner_first_task.fa.md">درس فارسی</a><a href="src/course/platform-tasks/beginner_exercise.md">Beginner exercise</a><a href="src/course/platform-tasks/beginner_quiz.json">Beginner quiz</a><a href="src/course/platform-tasks/intermediate_first_task.md">Intermediate lesson</a><a href="src/course/platform-tasks/intermediate_exercise.md">Intermediate exercise</a><a href="src/course/platform-tasks/intermediate_quiz.json">Intermediate quiz</a><a href="src/course/platform-tasks/experienced_first_task.md">Advanced lesson</a><a href="src/course/platform-tasks/experienced_exercise.md">Advanced exercise</a><a href="src/course/platform-tasks/experienced_quiz.json">Advanced quiz</a>';
-  courseSwitch.after(resources);
+
+const contributors = {
+  backend: ['amirpvry'],
+  devops: ['AliSoltanAhmadi'],
+  platform: ['MohammadAminDHM', 'AliSoltanAhmadi'],
+  frontend: ['Sajjaddi'],
+  gpu: ['MohammadAminDHM']
+};
+const contributorProfiles = {
+  AliSoltanAhmadi: {
+    github: 'AliSoltanAhmadi',
+    linkedin: 'https://www.linkedin.com/in/ali-soltanahmadi',
+    website: 'https://alisoltanahmadi.com/'
+  }
+};
+const courseContributors = Object.hasOwn(contributors, lessonCourse)
+  ? contributors[lessonCourse]
+  : contributors.backend;
+function contributorMarkup(username) {
+  const profile = contributorProfiles[username] || {github: username};
+  const github = profile.github || username;
+  const extra = [
+    profile.linkedin && `<a href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`,
+    profile.website && `<a href="${profile.website}" target="_blank" rel="noopener noreferrer">Website</a>`
+  ].filter(Boolean).join('<span aria-hidden="true">·</span>');
+  return `<li>
+    <a class="contributor-github" href="https://github.com/${github}" target="_blank" rel="noopener noreferrer">
+      <img src="https://github.com/${github}.png?size=64" alt="" width="24" height="24">
+      <span>@${github}</span>
+    </a>
+    ${extra ? `<div class="contributor-links">${extra}</div>` : ''}
+  </li>`;
 }
+const credits = document.createElement('section');
+credits.className = 'course-contributors';
+credits.setAttribute('aria-labelledby', 'courseContributorsHeading');
+credits.innerHTML = `
+  <h2 id="courseContributorsHeading">Contributors</h2>
+  <ul>${courseContributors.map(contributorMarkup).join('')}</ul>`;
+if (courseContributors.length) courseSwitch.after(credits);
