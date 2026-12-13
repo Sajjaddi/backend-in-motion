@@ -74,4 +74,16 @@ test('catalog renders frontend alongside backend and platform', () => {
   assert.match(root.innerHTML, /6 CHAPTERS · 13 LESSONS/);
   assert.match(root.innerHTML, /\?course=devops/);
   assert.match(root.innerHTML, /DevOps Engineering/);
+
+  for (const key of ['backend', 'devops', 'platform', 'frontend', 'gpu']) {
+    context.location.search = `?course=${key}`;
+    vm.runInContext('renderCatalog()', context);
+    const lessonUrl = `course.html${key === 'backend' ? '' : `?course=${key}`}`;
+    assert.ok(root.innerHTML.includes(`class="start-course" href="${lessonUrl}"`), key);
+    const chapterLinks = [...root.innerHTML.matchAll(/class="chapter-row" href="([^"]+)"/g)];
+    assert.ok(chapterLinks.length > 0, key);
+    chapterLinks.forEach(([, href], index) => {
+      assert.equal(href, `${lessonUrl}#/${index + 1}/1/1`);
+    });
+  }
 });
