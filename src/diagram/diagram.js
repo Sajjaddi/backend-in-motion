@@ -225,11 +225,12 @@ function gpuRooflineMarkup(lesson, step, scenario, layout) {
   return {html: out, nodes: nodes.slice(0, visibleCount), layout, failedNode};
 }
 function diagramMarkup(lesson,step,scenario,load){
- if(lesson.title==='Back-of-the-Envelope Math')return mathScene(lesson,step,scenario,load);
- if(lesson.title==='CI/CD & Deployments')return deployScene(lesson,step,scenario,load);
- const layout=sceneProfileLayout(lesson)||diagramLayouts[lesson.categoryIndex],palette=['#dcefe2','#d9e7fa','#f8d9ed','#d7efd9','#e6dcf8','#ffe2bf','#f5d6de','#dce9f7','#d3eee8','#f3e8ba','#dce5f4'];
- if(layout.kind==='gpuRoofline')return gpuRooflineMarkup(lesson,step,scenario,layout);
- const nodes=layout.nodes,edges=layout.edges,progress=step/Math.max(1,lesson.steps.length-1);
+if(lesson.title==='Back-of-the-Envelope Math')return mathScene(lesson,step,scenario,load);
+if(lesson.title==='CI/CD & Deployments')return deployScene(lesson,step,scenario,load);
+if(lesson.frontendTopic&&typeof frontendCustomScene==='function')return frontendCustomScene(lesson,step,scenario,load);
+const layout=sceneProfileLayout(lesson)||diagramLayouts[lesson.categoryIndex],palette=['#dcefe2','#d9e7fa','#f8d9ed','#d7efd9','#e6dcf8','#ffe2bf','#f5d6de','#dce9f7','#d3eee8','#f3e8ba','#dce5f4'];
+if(layout.kind==='gpuRoofline')return gpuRooflineMarkup(lesson,step,scenario,layout);
+const nodes=layout.nodes,edges=layout.edges,progress=step/Math.max(1,lesson.steps.length-1);
 const visibleCount=lesson.platformTopic&&scenario?nodes.length:Math.min(nodes.length,step+1);
 const journeyReveal=[['client'],['client','dns','edge'],['client','dns','edge','app'],['client','dns','edge','app','cache'],['client','dns','edge','app','cache','db'],['client','dns','edge','app','cache','db'],['client','dns','edge','app','cache','db','jobs'],['client','dns','edge','app','cache','db','jobs']];
 const visibleIds=new Set(layout.kind==='journey'&&lesson.title==='How a Request Travels'?journeyReveal[Math.min(step,7)]:nodes.slice(0,visibleCount).map(n=>n[0]));
