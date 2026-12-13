@@ -59,8 +59,13 @@ test('DevOps credits only AliSoltanAhmadi with GitHub, LinkedIn, and website', (
   assert.match(source, /devops:\s*\['AliSoltanAhmadi'\]/);
   assert.match(source, /https:\/\/www\.linkedin\.com\/in\/ali-soltanahmadi/);
   assert.match(source, /https:\/\/alisoltanahmadi\.com\//);
-  const footer = fs.readFileSync('index.html', 'utf8') + fs.readFileSync('course.html', 'utf8');
-  assert.match(footer, /https:\/\/github\.com\/AliSoltanAhmadi/);
-  assert.match(footer, /https:\/\/www\.linkedin\.com\/in\/ali-soltanahmadi/);
-  assert.match(footer, /https:\/\/alisoltanahmadi\.com\//);
+});
+
+test('catalog and lesson headers link home and both footers link to the owner', () => {
+  for (const file of ['index.html', 'course.html']) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, /<a class="brand" href="index\.html"/);
+    const footer = html.match(/<footer class="site-owner">([\s\S]*?)<\/footer>/);
+    assert.equal(footer?.[1].trim(), '<a href="https://amirpvry.github.io/">owner a.alipour</a>');
+  }
 });
